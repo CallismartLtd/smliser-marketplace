@@ -1,0 +1,43 @@
+name: Release package
+
+# Builds the installable ZIP for a published release and attaches it, so the
+# release offers the package the extension installer accepts. GitHub's own
+# "Source code" downloads are named after the repository and lack vendor/:
+# they cannot be installed.
+on:
+  release:
+    types: [ published ]
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: sodium, zip
+          tools: composer
+          coverage: none
+
+      - name: Check the tag matches extension.json
+        run: |
+          version=$(php -r 'echo json_decode( file_get_contents( "extension.json" ), true )["version"] ?? "";')
+          if [ "v${version}" != "${{ github.event.release.tag_name }}" ]; then
+            echo "::error::The tag ${{ github.event.release.tag_name }} does not match extension.json version ${version}."
+            exit 1
+          fi
+
+      - name: Build
+        run: bin/build
+
+      - name: Attach the ZIP to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" dist/*.zip --clobber
