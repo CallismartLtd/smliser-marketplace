@@ -1,0 +1,18 @@
+{
+    "name": "callismart/smliser-official-marketplace",
+    "description": "Smart License Server extension that adds the app types of the official Smliser marketplace.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.4",
+        "callismart/smliser-update-client": "^1.1"
+    },
+    "provide": {
+        "callismart/http": "1.1.0"
+    },
+    "config": {
+        "platform-check": false,
+        "optimize-autoloader": true,
+        "sort-packages": true
+    }
+}

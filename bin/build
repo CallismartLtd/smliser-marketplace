@@ -2,9 +2,11 @@
 # Build the installable ZIP: dist/smliser-official-marketplace-<version>.zip
 #
 # The ZIP holds one top-level folder named after the extension slug, as the
-# Smart License Server extension installer requires. Only files committed
-# to git are packed, minus those marked export-ignore in .gitattributes, so
-# commit your changes first; the build refuses to run with uncommitted ones.
+# Smart License Server extension installer requires, with the Composer
+# packages from composer.lock in vendor/ (without dev packages). Only files
+# committed to git are packed, minus those marked export-ignore in
+# .gitattributes, so commit your changes first; the build refuses to run
+# with uncommitted ones.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -26,10 +28,20 @@ for file in $(git ls-files '*.php'); do
 	php -l "$file" > /dev/null
 done
 
+stage=$(mktemp -d)
+trap 'rm -rf "${stage:?}"' EXIT
+
+git archive --format=tar --prefix="${slug}/" HEAD | tar -x -C "$stage"
+composer install --working-dir="$stage/$slug" --no-dev --prefer-dist --no-interaction --no-progress --optimize-autoloader --quiet
+rm -f "$stage/$slug/composer.lock"
+
+# A package Composer had to clone (no archive available) keeps its .git folder.
+find "${stage:?}/$slug/vendor" -type d -name .git -prune -exec rm -rf {} +
+
 mkdir -p dist
-out="dist/${slug}-${version}.zip"
-rm -f "$out"
+out="$PWD/dist/${slug}-${version}.zip"
+rm -f "${out:?}"
 
-git archive --format=zip --prefix="${slug}/" -o "$out" HEAD
+( cd "$stage" && zip -qr "$out" "$slug" )
 
-echo "Built $out"
+echo "Built dist/${slug}-${version}.zip"
