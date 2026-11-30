@@ -5,7 +5,7 @@
     "entry": "Callismart\\SmliserOfficialMarketplace\\OfficialHostedAppTypes",
     "namespace": "Callismart\\SmliserOfficialMarketplace\\",
     "source": "src",
-    "requires": "0.4.7",
+    "requires": "0.5.0",
     "description": "Registers the official Smliser theme and extension hosting types.",
     "author": "Callismart"
 }

@@ -7,10 +7,12 @@ declare( strict_types=1 );
 
 namespace Callismart\SmliserOfficialMarketplace;
 
+use Callismart\SmliserOfficialMarketplace\Console\MarketplaceCommand;
 use Callismart\SmliserOfficialMarketplace\HostedApps\SmliserExtension;
 use Callismart\SmliserOfficialMarketplace\HostedApps\SmliserTheme;
 use Callismart\SmliserOfficialMarketplace\Repositories\SmliserExtensionRepository;
 use Callismart\SmliserOfficialMarketplace\Repositories\SmliserThemeRepository;
+use SmartLicenseServer\Console\CommandRegistry;
 use SmartLicenseServer\Core\Container\Container;
 use SmartLicenseServer\Environments\Application\Extensions\ExtensionInterface;
 use SmartLicenseServer\HostedApps\HostedAppsRegistry;
@@ -21,6 +23,13 @@ use SmartLicenseServer\HostedApps\HostedAppsRegistry;
 final class OfficialHostedAppTypes implements ExtensionInterface {
 
 	public function register( Container $container ) : void {
+		// The Composer packages bundled in the release ZIP (the update client).
+		$autoload = dirname( __DIR__ ) . '/vendor/autoload.php';
+
+		if ( is_file( $autoload ) ) {
+			require_once $autoload;
+		}
+
 		$registry = HostedAppsRegistry::instance( $container );
 
 		$registry->register(
@@ -50,5 +59,10 @@ final class OfficialHostedAppTypes implements ExtensionInterface {
 		);
 	}
 
-	public function boot( Container $container ) : void {}
+	public function boot( Container $container ) : void {
+		// `smliser marketplace`: the license and updates of this extension.
+		if ( \is_cli() ) {
+			CommandRegistry::instance( $container )->register_command( MarketplaceCommand::class );
+		}
+	}
 }
