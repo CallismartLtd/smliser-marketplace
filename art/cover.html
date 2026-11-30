@@ -1,0 +1,60 @@
+<!doctype html>
+<!-- Cover of the Smliser Official Marketplace extension: 1544×500. Rendered to cover.png by Chromium, with icon.svg put in the icon slot. -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+	html, body { margin: 0; width: 1544px; height: 500px; overflow: hidden; }
+	body {
+		font-family: Inter, "DejaVu Sans", sans-serif;
+		color: #ffffff;
+		background:
+			radial-gradient( 900px 500px at 88% 10%, rgba( 45, 212, 191, 0.28 ), transparent 60% ),
+			radial-gradient( 700px 400px at 0% 100%, rgba( 20, 184, 166, 0.22 ), transparent 60% ),
+			linear-gradient( 135deg, #0b2b2b 0%, #0f3d3a 45%, #0b0e14 100% );
+		display: flex;
+		align-items: center;
+		gap: 64px;
+		padding: 0 112px;
+		box-sizing: border-box;
+	}
+	/* Faint grid of tiles, for "a store of many apps". */
+	.grid {
+		position: absolute; right: -40px; top: 0; bottom: 0; width: 640px;
+		background-image:
+			linear-gradient( rgba( 153, 246, 228, 0.07 ) 2px, transparent 2px ),
+			linear-gradient( 90deg, rgba( 153, 246, 228, 0.07 ) 2px, transparent 2px );
+		background-size: 72px 72px;
+		mask-image: linear-gradient( 90deg, transparent, #000 45% );
+		-webkit-mask-image: linear-gradient( 90deg, transparent, #000 45% );
+	}
+	.icon { flex: none; filter: drop-shadow( 0 18px 40px rgba( 0, 0, 0, 0.45 ) ); position: relative; }
+	.text { position: relative; }
+	.eyebrow {
+		font-size: 22px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase;
+		color: #5eead4; margin-bottom: 14px;
+	}
+	h1 { font-size: 76px; line-height: 1.02; font-weight: 800; margin: 0 0 22px; letter-spacing: -0.02em; }
+	p { font-size: 28px; line-height: 1.4; margin: 0; color: #ccfbf1; max-width: 900px; }
+	.chips { display: flex; gap: 12px; margin-top: 30px; }
+	.chip {
+		font-size: 20px; font-weight: 600; padding: 9px 18px; border-radius: 999px;
+		background: rgba( 255, 255, 255, 0.08 ); border: 1.5px solid rgba( 153, 246, 228, 0.35 ); color: #e6fffb;
+	}
+</style>
+</head>
+<body>
+	<div class="grid"></div>
+	<div class="icon">{{ICON}}</div>
+	<div class="text">
+		<div class="eyebrow">Smart License Server</div>
+		<h1>Smliser Official Marketplace</h1>
+		<p>The home of official Smliser themes and extensions.</p>
+		<div class="chips">
+			<span class="chip">Themes</span>
+			<span class="chip">Extensions</span>
+			<span class="chip">Signed packages</span>
+		</div>
+	</div>
+</body>
+</html>
