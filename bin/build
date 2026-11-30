@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Build the installable ZIP: dist/smliser-official-marketplace-<version>.zip
+#
+# The ZIP holds one top-level folder named after the extension slug, as the
+# Smart License Server extension installer requires. Only files committed
+# to git are packed, minus those marked export-ignore in .gitattributes, so
+# commit your changes first; the build refuses to run with uncommitted ones.
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+slug=$(php -r '$m = json_decode( file_get_contents( "extension.json" ), true ); echo $m["slug"] ?? "";')
+version=$(php -r '$m = json_decode( file_get_contents( "extension.json" ), true ); echo $m["version"] ?? "";')
+
+if [ -z "$slug" ] || [ -z "$version" ]; then
+	echo "extension.json needs a slug and a version." >&2
+	exit 1
+fi
+
+if [ -n "$(git status --porcelain)" ]; then
+	echo "Commit or stash your changes first: the ZIP is built from what is committed." >&2
+	exit 1
+fi
+
+for file in $(git ls-files '*.php'); do
+	php -l "$file" > /dev/null
+done
+
+mkdir -p dist
+out="dist/${slug}-${version}.zip"
+rm -f "$out"
+
+git archive --format=zip --prefix="${slug}/" -o "$out" HEAD
+
+echo "Built $out"
