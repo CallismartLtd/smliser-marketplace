@@ -86,8 +86,10 @@ smliser extension enable smliser-official-marketplace
 
 ## Release
 
-1. Raise `version` in `extension.json`, commit, and tag it (`v1.0.1`).
-2. Run `bin/build` and attach the ZIP to the GitHub release.
+1. Raise `version` in `extension.json` and merge it to `main`.
+2. Publish a GitHub release with a new tag `v<version>` on `main`. The
+   Release package workflow builds the ZIP and attaches it to the release.
+   Use that ZIP: GitHub's "Source code" downloads cannot be installed.
 3. Upload it as a new version of the hosted app
    `smliser-extension/smliser-official-marketplace`.
 4. On the marketplace server, run `smliser marketplace update`.
