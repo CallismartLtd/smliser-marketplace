@@ -37,6 +37,16 @@ final class MarketplaceCommand extends AbstractCommand {
 		return 'marketplace';
 	}
 
+	/**
+	 * Smart License Server 0.5.0 files custom commands by get_id() (fixed
+	 * in later versions, which use name()).
+	 *
+	 * @return string
+	 */
+	public static function get_id() : string {
+		return self::name();
+	}
+
 	public function description() : string {
 		return 'Manage the license and updates of the Smliser Official Marketplace extension.';
 	}
@@ -59,6 +69,7 @@ final class MarketplaceCommand extends AbstractCommand {
 			'status'  => [ $this, 'handle_status' ],
 			'remove'  => [ $this, 'handle_remove' ],
 			'update'  => [ $this, 'handle_update' ],
+			'help'    => [ $this, 'handle_help' ],
 		];
 	}
 
