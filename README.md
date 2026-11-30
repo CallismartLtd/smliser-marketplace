@@ -15,7 +15,46 @@ built into Smart License Server (`HostingAttestation::MARKETPLACE_PUBLIC_KEY`),
 so the server's `.env` must hold the matching private key in
 `SMLISER_ATTESTATION_SIGNING_KEY` (see **Tools → Signing Key**).
 
-Requires Smart License Server 0.4.7 or newer.
+Requires Smart License Server 0.5.0 or newer.
+
+## Licensing and updates
+
+The extension is itself sold on the marketplace, as the hosted app
+`smliser-extension/smliser-official-marketplace`, so only a licensed server
+can download it. It manages its license and updates with
+[`callismart/smliser-update-client`](https://github.com/CallismartLtd/smliser-update-client):
+
+```sh
+smliser marketplace license <service-id> <license-key>   # activate on this site
+smliser marketplace status                               # license status and download access
+smliser marketplace update --check                       # is a newer version out?
+smliser marketplace update                               # download, verify and install it
+smliser marketplace remove                               # stop using the license here
+```
+
+The license is activated for the site's own address (`SMLISER_APP_URL`).
+Its credentials and the download token are kept in the site settings.
+Downloads are installed only when signed with the marketplace key Smart
+License Server pins, the same check every installation makes.
+
+The update client comes from Composer and is bundled in `vendor/` of the
+release ZIP; the app already provides `callismart/http`, so the build
+leaves it out.
+
+## Hosting it on the marketplace
+
+The extension adds the `smliser-extension` app type that it is sold under, so
+on a fresh marketplace server:
+
+1. Install and enable the extension from its ZIP (see below).
+2. Add a hosted app of the type **Smliser Extensions** with the slug
+   `smliser-official-marketplace` and the name **Smliser Official
+   Marketplace**, upload the same ZIP, and make it a paid app with licenses.
+3. Issue a license for the server itself and activate it with
+   `smliser marketplace license`.
+
+The type and slug are fixed in the code (`MarketplaceLicense`); the update
+check looks for exactly that app.
 
 ## Build
 
@@ -24,8 +63,10 @@ bin/build
 ```
 
 Writes `dist/smliser-official-marketplace-<version>.zip` from the committed
-files. The ZIP holds one folder, `smliser-official-marketplace/`, which the
-extension installer requires; do not rename it.
+files, with the Composer packages of `composer.lock` (no dev packages) in
+`vendor/`. Needs Composer. The ZIP holds one folder,
+`smliser-official-marketplace/`, which the extension installer requires; do
+not rename it.
 
 ## Install on the marketplace server
 
@@ -47,8 +88,9 @@ smliser extension enable smliser-official-marketplace
 
 1. Raise `version` in `extension.json`, commit, and tag it (`v1.0.1`).
 2. Run `bin/build` and attach the ZIP to the GitHub release.
-3. Upload it on the marketplace server as above, to update the installed copy
-   (from the command line, add `--replace` to the install command).
+3. Upload it as a new version of the hosted app
+   `smliser-extension/smliser-official-marketplace`.
+4. On the marketplace server, run `smliser marketplace update`.
 
 ## Licence
 
