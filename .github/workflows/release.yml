@@ -1,15 +1,23 @@
 name: Release package
 
-# Builds the installable ZIP for a published release and attaches it, so the
-# release offers the package the extension installer accepts. GitHub's own
-# "Source code" downloads are named after the repository and lack vendor/:
-# they cannot be installed.
+# Builds the installable ZIP for a published release, attaches it, and
+# publishes it to the live Smart License Server. GitHub's own "Source code"
+# downloads are named after the repository and lack vendor/: they cannot be
+# installed.
+#
+# Publishing needs the SMLISER_API_KEY secret: the API key of a service
+# account allowed to update smliser-extension/smliser-official-marketplace.
+# Pre-releases are attached but not published.
 on:
   release:
     types: [ published ]
 
 permissions:
   contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
   package:
@@ -27,12 +35,16 @@ jobs:
           coverage: none
 
       - name: Check the tag matches extension.json
+        id: version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
         run: |
           version=$(php -r 'echo json_decode( file_get_contents( "extension.json" ), true )["version"] ?? "";')
-          if [ "v${version}" != "${{ github.event.release.tag_name }}" ]; then
-            echo "::error::The tag ${{ github.event.release.tag_name }} does not match extension.json version ${version}."
+          if [ "v${version}" != "$TAG" ]; then
+            echo "::error::The tag $TAG does not match extension.json version ${version}."
             exit 1
           fi
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
 
       - name: Build
         run: bin/build
@@ -40,4 +52,25 @@ jobs:
       - name: Attach the ZIP to the release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${{ github.event.release.tag_name }}" dist/*.zip --clobber
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" dist/*.zip --clobber
+
+      - name: Collect the images
+        if: ${{ ! github.event.release.prerelease }}
+        run: |
+          # Only the PNGs: art/ also holds the sources (icon.svg, cover.html).
+          mkdir -p dist/art
+          cp art/icon-128x128.png art/icon-256x256.png art/cover.png dist/art/
+
+      - name: Publish to Smart License Server
+        if: ${{ ! github.event.release.prerelease }}
+        # CallismartLtd/smliser-publish, first release.
+        uses: CallismartLtd/smliser-publish@fe1d762853b4dfd450f72b8933dfe0b40d4d09ad
+        with:
+          server: https://smliser.callismart.com.ng
+          api-key: ${{ secrets.SMLISER_API_KEY }}
+          app-type: smliser-extension
+          app-slug: smliser-official-marketplace
+          version: ${{ steps.version.outputs.version }}
+          package: dist/smliser-official-marketplace-${{ steps.version.outputs.version }}.zip
+          assets-dir: dist/art
