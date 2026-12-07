@@ -39,7 +39,9 @@ License Server pins, the same check every installation makes.
 
 The update client comes from Composer and is bundled in `vendor/` of the
 release ZIP; the app already provides `callismart/http`, so the build
-leaves it out.
+leaves it out. Smart License Server versions after 0.6.0 load `vendor/` themselves
+(see "Libraries" in the app's `docs/extensions.md`); on older versions the
+extension loads `vendor/autoload.php`.
 
 ## Hosting it on the marketplace
 
@@ -80,7 +82,7 @@ not rename it.
 From the command line instead:
 
 ```sh
-smliser extension install path/to/smliser-official-marketplace-1.0.0.zip --trust-unsigned
+smliser extension install path/to/smliser-official-marketplace-1.0.1.zip --trust-unsigned
 smliser extension enable smliser-official-marketplace
 ```
 
