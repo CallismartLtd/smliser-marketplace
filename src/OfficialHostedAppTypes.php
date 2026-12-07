@@ -15,6 +15,7 @@ use Callismart\SmliserOfficialMarketplace\Repositories\SmliserThemeRepository;
 use SmartLicenseServer\Console\CommandRegistry;
 use SmartLicenseServer\Core\Container\Container;
 use SmartLicenseServer\Environments\Application\Extensions\ExtensionInterface;
+use SmartLicenseServer\Environments\Application\Extensions\ExtensionLibraries;
 use SmartLicenseServer\HostedApps\HostedAppsRegistry;
 
 /**
@@ -24,10 +25,15 @@ final class OfficialHostedAppTypes implements ExtensionInterface {
 
 	public function register( Container $container ) : void {
 		// The Composer packages bundled in the release ZIP (the update client).
-		$autoload = dirname( __DIR__ ) . '/vendor/autoload.php';
+		// Smart License Server versions after 0.6.0 load them from vendor/ itself and
+		// refuse extensions that register a class loader; older versions need
+		// the bundled autoloader.
+		if ( ! class_exists( ExtensionLibraries::class ) ) {
+			$autoload = dirname( __DIR__ ) . '/vendor/autoload.php';
 
-		if ( is_file( $autoload ) ) {
-			require_once $autoload;
+			if ( is_file( $autoload ) ) {
+				require_once $autoload;
+			}
 		}
 
 		$registry = HostedAppsRegistry::instance( $container );
